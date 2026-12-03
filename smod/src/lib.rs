@@ -20,7 +20,7 @@
 //!   resolved mod mapping, so a rebind keeps working);
 //! - `render_gui_post` draws the `[AFK] mm:ss` timer in the top-left
 //!   corner while the mod is on;
-//! - `register_client_commands` declares `/lmafk` and its usages to
+//! - `register_client_commands` declares `/lmafk` and `/letmeafk` and their usages to
 //!   the chat tree, each carrying an executor, so typing it colours and
 //!   completes like the game's own commands instead of showing red as
 //!   unknown;
@@ -46,7 +46,7 @@
 
 use mod_api::{
     self, ClientHost, ClientPlayerLoggingInEvent, ClientPlayerLoggingOutEvent, ClientTickPreEvent,
-    Command, CommandArgumentValue, CommandInvocation, EntityRef, Hooks, Host, Identifier,
+    Command, CommandArgument, CommandArgumentValue, CommandInvocation, EntityRef, Hooks, Host, Identifier,
     InputKeyEvent, KeyAction, KeyRegistration, MovementInputUpdateEvent,
     RegisterClientCommandsEvent, Registrar, RegistrationContext, RenderGuiPostEvent,
     ServerboundPlayPacket, SettingChangedEvent, SettingKey, SettingSpec, SettingValue, Text,
@@ -330,14 +330,21 @@ fn vanilla_mapping(host: &dyn ClientHost, name: &str) -> Option<VanillaKeyMappin
     host.vanilla_key_mapping(name).ok()
 }
 
-/// Send one branded chat line: amber (#dc8d2c), bold. `TextStyle` is
-/// `#[non_exhaustive]`, so it is built from its default and the two fields
-/// set, not from a struct literal.
+/// Send one branded chat line: the tag in amber (#dc8d2c), bold, and the
+/// message body in moon grey (#c3c6cf), two spans in one line. Built in
+/// the glue `say()` helper only; the engine keeps returning plain lines.
+/// `TextStyle` is `#[non_exhaustive]`, so it is built from its default
+/// and the fields set, not from a struct literal.
 fn say(host: &mut dyn ClientHost, line: &str) {
-    let mut style = TextStyle::default();
-    style.color = Some("#dc8d2c".to_string());
-    style.bold = Some(true);
-    let _ = host.chat_line(Text::literal(line).with_style(style));
+    let mut tag_style = TextStyle::default();
+    tag_style.color = Some("#dc8d2c".to_string());
+    tag_style.bold = Some(true);
+    let mut body_style = TextStyle::default();
+    body_style.color = Some("#c3c6cf".to_string());
+    let text = Text::literal("[LetMeAFK] ")
+        .with_style(tag_style)
+        .append(Text::literal(line).with_style(body_style));
+    let _ = host.chat_line(text);
 }
 
 /// What the adapter saw this tick. None when no player is in a world.
@@ -451,7 +458,7 @@ fn send_packet(
                 *reported = true;
                 say(
                     host,
-                    &format!("[LetMeAFK] Could not send the {id_text} packet: {error:?}"),
+                    &format!("Could not send the {id_text} packet: {error:?}"),
                 );
             }
             false
@@ -527,7 +534,19 @@ fn render_argument(value: &CommandArgumentValue) -> String {
     }
 }
 
-/// One `/lmafk` usage, answered through the engine. The executor is a
+/// Rebuild the typed command line from a v3 invocation, WITH a leading
+/// slash: the engine's `command()` strips an optional `/` and answers the
+/// bare root, so the rebuilt line keeps the slash exactly as typed.
+fn rebuild_command_line(literals: &[String], arguments: &[CommandArgument]) -> String {
+    let mut line = format!("/{}", literals.join(" "));
+    for argument in arguments {
+        line.push(' ');
+        line.push_str(&render_argument(&argument.value));
+    }
+    line
+}
+
+/// One `/lmafk` or `/letmeafk` usage, answered through the engine. The executor is a
 /// plain function: it uses the module-level state, never borrows the
 /// registration event.
 fn execute_command(host: &mut dyn ClientHost, invocation: &CommandInvocation) -> Option<i32> {
@@ -535,11 +554,7 @@ fn execute_command(host: &mut dyn ClientHost, invocation: &CommandInvocation) ->
         return None;
     }
     load(host);
-    let mut line = format!("/{}", invocation.literals.join(" "));
-    for argument in &invocation.arguments {
-        line.push(' ');
-        line.push_str(&render_argument(&argument.value));
-    }
+    let line = rebuild_command_line(&invocation.literals, &invocation.arguments);
     let out = engine::command(&line)?;
     for line in out.lines {
         say(host, &line);
@@ -966,7 +981,7 @@ impl Hooks for Mod {
         say(
             host,
             &format!(
-                "[LetMeAFK] LetMeAFK {}.",
+                "{}.",
                 if active { "On" } else { "Off" }
             ),
         );
@@ -1077,5 +1092,17 @@ mod tests {
             seen[i] = true;
         }
         assert!(seen.iter().all(|s| *s), "a cluster has no settings");
+    }
+
+    #[test]
+    fn rebuild_command_line_has_leading_slash() {
+        assert_eq!(
+            rebuild_command_line(&["lmafk".to_string(), "status".to_string()], &[]),
+            "/lmafk status"
+        );
+        assert_eq!(
+            rebuild_command_line(&["letmeafk".to_string()], &[]),
+            "/letmeafk"
+        );
     }
 }

@@ -31,7 +31,7 @@ use std::sync::{LazyLock, Mutex, MutexGuard};
 
 pub const ID: &str = "letmeafk";
 pub const NAME: &str = "LetMeAFK";
-pub const VERSION: &str = "1.1.0";
+pub const VERSION: &str = "1.1.1";
 pub const DESCRIPTION: &str = "Keeps you from going AFK: timed jumps, sneak, swing, punch, use, a WASD walk cycle, camera moves, spin, auto-eat, hotbar shuffling, offhand swaps, inventory opens, chat messages, auto-commands, auto-disconnect, disconnect on damage and auto-logout. Many servers forbid AFK automation — check the rules first.";
 
 /// The WASD walk cycle: this many ticks walking one direction, then
@@ -811,7 +811,7 @@ pub fn tick(snap: Snapshot) -> TickOut {
                 s.logout_warned = true;
                 let left = (total - s.afk_ticks) / 1200 + 1;
                 out.lines.push(format!(
-                    "[LetMeAFK] Auto-logout in about {left} minute(s) — toggle off to stay."
+                    "Auto-logout in about {left} minute(s) — toggle off to stay."
                 ));
             }
         }
@@ -1184,6 +1184,55 @@ pub const COMMAND_USAGES: &[&str] = &[
     "lmafk pause",
     "lmafk random",
     "lmafk random <min:number> <max:number>",
+    // Long root: the same tree under `/letmeafk`.
+    "letmeafk",
+    "letmeafk status",
+    "letmeafk help",
+    "letmeafk toggle",
+    "letmeafk reset",
+    "letmeafk interval set <secs:number>",
+    "letmeafk interval random <min:number> <max:number>",
+    "letmeafk interval",
+    "letmeafk swing",
+    "letmeafk punch",
+    "letmeafk use",
+    "letmeafk jump",
+    "letmeafk spin",
+    "letmeafk spin <secs:number>",
+    "letmeafk sneak",
+    "letmeafk mousemovement",
+    "letmeafk mousemovement <range:number>",
+    "letmeafk movement",
+    "letmeafk eat",
+    "letmeafk eat <level:integer>",
+    "letmeafk hotbar",
+    "letmeafk offhand",
+    "letmeafk inventory",
+    "letmeafk chat",
+    "letmeafk chat add <message:text>",
+    "letmeafk chat list",
+    "letmeafk chat clear",
+    "letmeafk command",
+    "letmeafk cmd add <command:text>",
+    "letmeafk cmd remove <index:integer>",
+    "letmeafk cmd list",
+    "letmeafk cmd clear",
+    "letmeafk command min <secs:number>",
+    "letmeafk command max <secs:number>",
+    "letmeafk damage",
+    "letmeafk disconnect",
+    "letmeafk disconnect <radius:number>",
+    "letmeafk ignore add <name:word>",
+    "letmeafk ignore remove <name:word>",
+    "letmeafk ignore list",
+    "letmeafk ignore",
+    "letmeafk logout <minutes:integer>",
+    "letmeafk logout off",
+    "letmeafk hud",
+    "letmeafk jitter",
+    "letmeafk pause",
+    "letmeafk random",
+    "letmeafk random <min:number> <max:number>",
 ];
 
 const HELP: &[&str] = &[
@@ -1205,6 +1254,7 @@ const HELP: &[&str] = &[
     "/lmafk ignore add <name> / remove <name> / list - players auto-disconnect ignores",
     "/lmafk logout <minutes> / off - auto-logout after N minutes (0 = off)",
     "/lmafk hud / jitter / pause / random - toggle the HUD, mouse jitter, random pauses, random intervals",
+    "/letmeafk - the same commands under the long name",
 ];
 
 fn on_off(b: bool) -> &'static str {
@@ -1216,7 +1266,7 @@ fn on_off(b: bool) -> &'static str {
 pub fn command(line: &str) -> Option<CommandOut> {
     let line = line.strip_prefix('/').unwrap_or(line);
     let mut words = line.split_whitespace();
-    if words.next()? != "lmafk" {
+    if !matches!(words.next()?, "lmafk" | "letmeafk") {
         return None;
     }
     let mut out = CommandOut::default();
@@ -1226,7 +1276,7 @@ pub fn command(line: &str) -> Option<CommandOut> {
         ["status"] => {
             let c = &s.config;
             out.lines.push(format!(
-                "[LetMeAFK] {} - jump {}, sneak {}, swing {}, punch {}, use {}, movement {}, spin {} ({}s/rev), mouse {}, jitter {}, pause {}, random interval {} ({}-{}s), eat {} (below {}), hotbar {}, offhand {}, inventory {}, chat {} ({} msgs), cmd {} ({} cmds), disconnect {} ({} blocks, {} ignored), damage {}, logout {}, HUD {}",
+                "{} - jump {}, sneak {}, swing {}, punch {}, use {}, movement {}, spin {} ({}s/rev), mouse {}, jitter {}, pause {}, random interval {} ({}-{}s), eat {} (below {}), hotbar {}, offhand {}, inventory {}, chat {} ({} msgs), cmd {} ({} cmds), disconnect {} ({} blocks, {} ignored), damage {}, logout {}, HUD {}",
                 on_off(s.active),
                 on_off(c.jump),
                 on_off(c.sneak),
@@ -1268,7 +1318,7 @@ pub fn command(line: &str) -> Option<CommandOut> {
             s.config = Config::default();
             s.queue_config();
             out.lines.push(
-                "[LetMeAFK] Settings reset to the original AntiAfk defaults: jump and auto-eat on, everything else off."
+                "Settings reset to the original AntiAfk defaults: jump and auto-eat on, everything else off."
                     .to_string(),
             );
         }
@@ -1297,7 +1347,7 @@ pub fn command(line: &str) -> Option<CommandOut> {
         s.cmd_due = s.tick + delay;
             }
             out.lines.push(format!(
-                "[LetMeAFK] LetMeAFK {}.",
+                "{}.",
                 on_off(s.active)
             ));
         }
@@ -1307,11 +1357,11 @@ pub fn command(line: &str) -> Option<CommandOut> {
                 s.config.random_interval = false;
                 s.queue_config();
                 out.lines.push(format!(
-                    "[LetMeAFK] Timed actions every {v} seconds (fixed interval)."
+                    "Timed actions every {v} seconds (fixed interval)."
                 ));
             }
             _ => out.lines.push(
-                "[LetMeAFK] Interval is 0.5-60 seconds, e.g. /lmafk interval set 3.".to_string(),
+                "Interval is 0.5-60 seconds, e.g. /lmafk interval set 3.".to_string(),
             ),
         },
         ["interval", "random", min, max] => {
@@ -1322,11 +1372,11 @@ pub fn command(line: &str) -> Option<CommandOut> {
                     s.config.random_interval = true;
                     s.queue_config();
                     out.lines.push(format!(
-                        "[LetMeAFK] Random interval on: {lo}-{hi} seconds between timed actions."
+                        "Random interval on: {lo}-{hi} seconds between timed actions."
                     ));
                 }
                 _ => out.lines.push(
-                    "[LetMeAFK] Random interval is /lmafk interval random <min> <max> seconds, e.g. 1 7."
+                    "Random interval is /lmafk interval random <min> <max> seconds, e.g. 1 7."
                         .to_string(),
                 ),
             }
@@ -1334,12 +1384,12 @@ pub fn command(line: &str) -> Option<CommandOut> {
         ["interval"] => {
             if s.config.random_interval {
                 out.lines.push(format!(
-                    "[LetMeAFK] Random interval: {}-{} seconds.",
+                    "Random interval: {}-{} seconds.",
                     s.config.min_secs, s.config.max_secs
                 ));
             } else {
                 out.lines.push(format!(
-                    "[LetMeAFK] Fixed interval: {} seconds.",
+                    "Fixed interval: {} seconds.",
                     s.config.action_delay
                 ));
             }
@@ -1352,11 +1402,11 @@ pub fn command(line: &str) -> Option<CommandOut> {
                     s.config.random_interval = true;
                     s.queue_config();
                     out.lines.push(format!(
-                        "[LetMeAFK] Random interval on: {lo}-{hi} seconds between timed actions."
+                        "Random interval on: {lo}-{hi} seconds between timed actions."
                     ));
                 }
                 _ => out.lines.push(
-                    "[LetMeAFK] Random interval is /lmafk random <min> <max> seconds, e.g. 1 7."
+                    "Random interval is /lmafk random <min> <max> seconds, e.g. 1 7."
                         .to_string(),
                 ),
             }
@@ -1365,7 +1415,7 @@ pub fn command(line: &str) -> Option<CommandOut> {
             s.config.swing = !s.config.swing;
             s.queue_config();
             out.lines.push(format!(
-                "[LetMeAFK] Swing {}.",
+                "Swing {}.",
                 on_off(s.config.swing)
             ));
         }
@@ -1373,7 +1423,7 @@ pub fn command(line: &str) -> Option<CommandOut> {
             s.config.punch = !s.config.punch;
             s.queue_config();
             out.lines.push(format!(
-                "[LetMeAFK] Punch {}.",
+                "Punch {}.",
                 on_off(s.config.punch)
             ));
         }
@@ -1381,7 +1431,7 @@ pub fn command(line: &str) -> Option<CommandOut> {
             s.config.use_item = !s.config.use_item;
             s.queue_config();
             out.lines.push(format!(
-                "[LetMeAFK] Use item {}.",
+                "Use item {}.",
                 on_off(s.config.use_item)
             ));
         }
@@ -1389,7 +1439,7 @@ pub fn command(line: &str) -> Option<CommandOut> {
             s.config.jump = !s.config.jump;
             s.queue_config();
             out.lines.push(format!(
-                "[LetMeAFK] Auto jump {}.",
+                "Auto jump {}.",
                 on_off(s.config.jump)
             ));
         }
@@ -1397,7 +1447,7 @@ pub fn command(line: &str) -> Option<CommandOut> {
             s.config.sneak = !s.config.sneak;
             s.queue_config();
             out.lines.push(format!(
-                "[LetMeAFK] Sneak {}.",
+                "Sneak {}.",
                 on_off(s.config.sneak)
             ));
         }
@@ -1405,7 +1455,7 @@ pub fn command(line: &str) -> Option<CommandOut> {
             s.config.movement = !s.config.movement;
             s.queue_config();
             out.lines.push(format!(
-                "[LetMeAFK] Player movement {}.",
+                "Player movement {}.",
                 on_off(s.config.movement)
             ));
         }
@@ -1413,7 +1463,7 @@ pub fn command(line: &str) -> Option<CommandOut> {
             s.config.spin = !s.config.spin;
             s.queue_config();
             out.lines.push(format!(
-                "[LetMeAFK] Auto spin {}.",
+                "Auto spin {}.",
                 on_off(s.config.spin)
             ));
         }
@@ -1422,18 +1472,18 @@ pub fn command(line: &str) -> Option<CommandOut> {
                 s.config.spin_speed = v;
                 s.queue_config();
                 out.lines.push(format!(
-                    "[LetMeAFK] Spin speed: one full turn every {v} seconds."
+                    "Spin speed: one full turn every {v} seconds."
                 ));
             }
             _ => out.lines.push(
-                "[LetMeAFK] Spin speed is 2-30 seconds per full turn.".to_string(),
+                "Spin speed is 2-30 seconds per full turn.".to_string(),
             ),
         },
         ["mousemovement"] => {
             s.config.mouse_movement = !s.config.mouse_movement;
             s.queue_config();
             out.lines.push(format!(
-                "[LetMeAFK] Mouse movement {}.",
+                "Mouse movement {}.",
                 on_off(s.config.mouse_movement)
             ));
         }
@@ -1442,18 +1492,18 @@ pub fn command(line: &str) -> Option<CommandOut> {
                 s.config.mouse_range = v;
                 s.queue_config();
                 out.lines.push(format!(
-                    "[LetMeAFK] Mouse movement range: {v} degrees around the anchor."
+                    "Mouse movement range: {v} degrees around the anchor."
                 ));
             }
             _ => out.lines.push(
-                "[LetMeAFK] Mouse movement range is 5-90 degrees.".to_string(),
+                "Mouse movement range is 5-90 degrees.".to_string(),
             ),
         },
         ["jitter"] => {
             s.config.mouse_jitter = !s.config.mouse_jitter;
             s.queue_config();
             out.lines.push(format!(
-                "[LetMeAFK] Mouse jitter {}.",
+                "Mouse jitter {}.",
                 on_off(s.config.mouse_jitter)
             ));
         }
@@ -1461,7 +1511,7 @@ pub fn command(line: &str) -> Option<CommandOut> {
             s.config.random_pause = !s.config.random_pause;
             s.queue_config();
             out.lines.push(format!(
-                "[LetMeAFK] Random pauses {}.",
+                "Random pauses {}.",
                 on_off(s.config.random_pause)
             ));
         }
@@ -1469,7 +1519,7 @@ pub fn command(line: &str) -> Option<CommandOut> {
             s.config.random_interval = !s.config.random_interval;
             s.queue_config();
             out.lines.push(format!(
-                "[LetMeAFK] Random intervals {}.",
+                "Random intervals {}.",
                 on_off(s.config.random_interval)
             ));
         }
@@ -1477,7 +1527,7 @@ pub fn command(line: &str) -> Option<CommandOut> {
             s.config.auto_eat = !s.config.auto_eat;
             s.queue_config();
             out.lines.push(format!(
-                "[LetMeAFK] Auto eat {}.",
+                "Auto eat {}.",
                 on_off(s.config.auto_eat)
             ));
         }
@@ -1486,18 +1536,18 @@ pub fn command(line: &str) -> Option<CommandOut> {
                 s.config.eat_below = v;
                 s.queue_config();
                 out.lines.push(format!(
-                    "[LetMeAFK] Auto eat at hunger {v} or below."
+                    "Auto eat at hunger {v} or below."
                 ));
             }
             _ => out.lines.push(
-                "[LetMeAFK] Eat level is 1-20 (hunger out of 20).".to_string(),
+                "Eat level is 1-20 (hunger out of 20).".to_string(),
             ),
         },
         ["hotbar"] => {
             s.config.random_hotbar = !s.config.random_hotbar;
             s.queue_config();
             out.lines.push(format!(
-                "[LetMeAFK] Random hotbar {}.",
+                "Random hotbar {}.",
                 on_off(s.config.random_hotbar)
             ));
         }
@@ -1505,7 +1555,7 @@ pub fn command(line: &str) -> Option<CommandOut> {
             s.config.offhand_swap = !s.config.offhand_swap;
             s.queue_config();
             out.lines.push(format!(
-                "[LetMeAFK] Offhand swap {}.",
+                "Offhand swap {}.",
                 on_off(s.config.offhand_swap)
             ));
         }
@@ -1513,7 +1563,7 @@ pub fn command(line: &str) -> Option<CommandOut> {
             s.config.open_inventory = !s.config.open_inventory;
             s.queue_config();
             out.lines.push(format!(
-                "[LetMeAFK] Open inventory {}.",
+                "Open inventory {}.",
                 on_off(s.config.open_inventory)
             ));
         }
@@ -1521,7 +1571,7 @@ pub fn command(line: &str) -> Option<CommandOut> {
             s.config.auto_chat = !s.config.auto_chat;
             s.queue_config();
             out.lines.push(format!(
-                "[LetMeAFK] Auto chat {}.",
+                "Auto chat {}.",
                 on_off(s.config.auto_chat)
             ));
         }
@@ -1529,17 +1579,17 @@ pub fn command(line: &str) -> Option<CommandOut> {
             let msg = rest.join(" ");
             if msg.is_empty() {
                 out.lines.push(
-                    "[LetMeAFK] Give a message, e.g. /lmafk chat add Still here!".to_string(),
+                    "Give a message, e.g. /lmafk chat add Still here!".to_string(),
                 );
             } else if s.config.chat_messages.iter().any(|m| m == &msg) {
                 out.lines.push(
-                    "[LetMeAFK] That message is already on the list.".to_string(),
+                    "That message is already on the list.".to_string(),
                 );
             } else {
                 s.config.chat_messages.push(msg.clone());
                 s.queue_config();
                 out.lines.push(format!(
-                    "[LetMeAFK] Added chat message: {msg} ({} total).",
+                    "Added chat message: {msg} ({} total).",
                     s.config.chat_messages.len()
                 ));
             }
@@ -1547,12 +1597,12 @@ pub fn command(line: &str) -> Option<CommandOut> {
         ["chat", "list"] => {
             if s.config.chat_messages.is_empty() {
                 out.lines.push(
-                    "[LetMeAFK] No chat messages. Add one with /lmafk chat add <message>."
+                    "No chat messages. Add one with /lmafk chat add <message>."
                         .to_string(),
                 );
             } else {
                 out.lines.push(format!(
-                    "[LetMeAFK] Chat messages ({}): {}.",
+                    "Chat messages ({}): {}.",
                     s.config.chat_messages.len(),
                     s.config.chat_messages.join(" | ")
                 ));
@@ -1561,13 +1611,13 @@ pub fn command(line: &str) -> Option<CommandOut> {
         ["chat", "clear"] => {
             s.config.chat_messages.clear();
             s.queue_config();
-            out.lines.push("[LetMeAFK] Chat messages cleared.".to_string());
+            out.lines.push("Chat messages cleared.".to_string());
         }
         ["command"] => {
             s.config.auto_command = !s.config.auto_command;
             s.queue_config();
             out.lines.push(format!(
-                "[LetMeAFK] Auto command {}.",
+                "Auto command {}.",
                 on_off(s.config.auto_command)
             ));
         }
@@ -1575,7 +1625,7 @@ pub fn command(line: &str) -> Option<CommandOut> {
             let mut cmd = rest.join(" ");
             if cmd.is_empty() {
                 out.lines.push(
-                    "[LetMeAFK] Give a command, e.g. /lmafk cmd add /zzz.".to_string(),
+                    "Give a command, e.g. /lmafk cmd add /zzz.".to_string(),
                 );
             } else {
                 if !cmd.starts_with('/') {
@@ -1583,13 +1633,13 @@ pub fn command(line: &str) -> Option<CommandOut> {
                 }
                 if s.config.commands.iter().any(|c| c == &cmd) {
                     out.lines.push(
-                        "[LetMeAFK] That command is already on the list.".to_string(),
+                        "That command is already on the list.".to_string(),
                     );
                 } else {
                     s.config.commands.push(cmd.clone());
                     s.queue_config();
                     out.lines.push(format!(
-                        "[LetMeAFK] Added command: {cmd} ({} total).",
+                        "Added command: {cmd} ({} total).",
                         s.config.commands.len()
                     ));
                 }
@@ -1600,18 +1650,18 @@ pub fn command(line: &str) -> Option<CommandOut> {
                 let removed = s.config.commands.remove(i - 1);
                 s.queue_config();
                 out.lines.push(format!(
-                    "[LetMeAFK] Removed command: {removed}."
+                    "Removed command: {removed}."
                 ));
             }
             _ => out.lines.push(
-                "[LetMeAFK] Remove is /lmafk cmd remove <number> — see /lmafk cmd list."
+                "Remove is /lmafk cmd remove <number> — see /lmafk cmd list."
                     .to_string(),
             ),
         },
         ["cmd", "list"] => {
             if s.config.commands.is_empty() {
                 out.lines.push(
-                    "[LetMeAFK] No commands. Add one with /lmafk cmd add <command>."
+                    "No commands. Add one with /lmafk cmd add <command>."
                         .to_string(),
                 );
             } else {
@@ -1623,7 +1673,7 @@ pub fn command(line: &str) -> Option<CommandOut> {
                     .map(|(i, c)| format!("{}: {c}", i + 1))
                     .collect();
                 out.lines.push(format!(
-                    "[LetMeAFK] Commands ({}): {}.",
+                    "Commands ({}): {}.",
                     s.config.commands.len(),
                     numbered.join(" | ")
                 ));
@@ -1632,7 +1682,7 @@ pub fn command(line: &str) -> Option<CommandOut> {
         ["cmd", "clear"] => {
             s.config.commands.clear();
             s.queue_config();
-            out.lines.push("[LetMeAFK] Commands cleared.".to_string());
+            out.lines.push("Commands cleared.".to_string());
         }
         ["command", "min", n] => match n.parse::<f64>() {
             Ok(v) if (1.0..=1200.0).contains(&v) => {
@@ -1642,11 +1692,11 @@ pub fn command(line: &str) -> Option<CommandOut> {
                 }
                 s.queue_config();
                 out.lines.push(format!(
-                    "[LetMeAFK] Auto-command at least every {v} seconds."
+                    "Auto-command at least every {v} seconds."
                 ));
             }
             _ => out.lines.push(
-                "[LetMeAFK] Command min is 1-1200 seconds.".to_string(),
+                "Command min is 1-1200 seconds.".to_string(),
             ),
         },
         ["command", "max", n] => match n.parse::<f64>() {
@@ -1657,18 +1707,18 @@ pub fn command(line: &str) -> Option<CommandOut> {
                 }
                 s.queue_config();
                 out.lines.push(format!(
-                    "[LetMeAFK] Auto-command at most every {v} seconds."
+                    "Auto-command at most every {v} seconds."
                 ));
             }
             _ => out.lines.push(
-                "[LetMeAFK] Command max is 1-3600 seconds.".to_string(),
+                "Command max is 1-3600 seconds.".to_string(),
             ),
         }
         ["damage"] => {
             s.config.disconnect_on_damage = !s.config.disconnect_on_damage;
             s.queue_config();
             out.lines.push(format!(
-                "[LetMeAFK] Disconnect on damage {}.",
+                "Disconnect on damage {}.",
                 on_off(s.config.disconnect_on_damage)
             ));
         }
@@ -1676,7 +1726,7 @@ pub fn command(line: &str) -> Option<CommandOut> {
             s.config.auto_disconnect = !s.config.auto_disconnect;
             s.queue_config();
             out.lines.push(format!(
-                "[LetMeAFK] Auto disconnect {}.",
+                "Auto disconnect {}.",
                 on_off(s.config.auto_disconnect)
             ));
         }
@@ -1685,23 +1735,23 @@ pub fn command(line: &str) -> Option<CommandOut> {
                 s.config.disconnect_radius = v;
                 s.queue_config();
                 out.lines.push(format!(
-                    "[LetMeAFK] Auto disconnect radius: {v} blocks."
+                    "Auto disconnect radius: {v} blocks."
                 ));
             }
             _ => out.lines.push(
-                "[LetMeAFK] Disconnect radius is 1-64 blocks.".to_string(),
+                "Disconnect radius is 1-64 blocks.".to_string(),
             ),
         },
         ["ignore", "add", name] => {
             if s.config.is_ignored(name) {
                 out.lines.push(format!(
-                    "[LetMeAFK] {name} is already ignored."
+                    "{name} is already ignored."
                 ));
             } else {
                 s.config.ignored_players.push((*name).to_string());
                 s.queue_config();
                 out.lines.push(format!(
-                    "[LetMeAFK] Ignoring {name} for auto-disconnect."
+                    "Ignoring {name} for auto-disconnect."
                 ));
             }
         }
@@ -1712,24 +1762,24 @@ pub fn command(line: &str) -> Option<CommandOut> {
                 .retain(|n| !n.eq_ignore_ascii_case(name));
             if s.config.ignored_players.len() == before {
                 out.lines.push(format!(
-                    "[LetMeAFK] {name} is not on the ignore list."
+                    "{name} is not on the ignore list."
                 ));
             } else {
                 s.queue_config();
                 out.lines.push(format!(
-                    "[LetMeAFK] No longer ignoring {name}."
+                    "No longer ignoring {name}."
                 ));
             }
         }
         ["ignore", "list"] | ["ignore"] => {
             if s.config.ignored_players.is_empty() {
                 out.lines.push(
-                    "[LetMeAFK] Ignore list is empty. Add with /lmafk ignore add <name>."
+                    "Ignore list is empty. Add with /lmafk ignore add <name>."
                         .to_string(),
                 );
             } else {
                 out.lines.push(format!(
-                    "[LetMeAFK] Ignored players ({}): {}.",
+                    "Ignored players ({}): {}.",
                     s.config.ignored_players.len(),
                     s.config.ignored_players.join(", ")
                 ));
@@ -1739,7 +1789,7 @@ pub fn command(line: &str) -> Option<CommandOut> {
             s.config.auto_logout = false;
             s.config.logout_minutes = 0.0;
             s.queue_config();
-            out.lines.push("[LetMeAFK] Auto-logout off.".to_string());
+            out.lines.push("Auto-logout off.".to_string());
         }
         ["logout", n] => match n.parse::<f64>() {
             Ok(v) if (0.0..=240.0).contains(&v) => {
@@ -1748,21 +1798,21 @@ pub fn command(line: &str) -> Option<CommandOut> {
                 s.queue_config();
                 if v > 0.0 {
                     out.lines.push(format!(
-                        "[LetMeAFK] Auto-logout after {v} minutes AFK."
+                        "Auto-logout after {v} minutes AFK."
                     ));
                 } else {
-                    out.lines.push("[LetMeAFK] Auto-logout off.".to_string());
+                    out.lines.push("Auto-logout off.".to_string());
                 }
             }
             _ => out.lines.push(
-                "[LetMeAFK] Logout time is 0-240 minutes (0 = off).".to_string(),
+                "Logout time is 0-240 minutes (0 = off).".to_string(),
             ),
         },
         ["hud"] => {
             s.config.hud = !s.config.hud;
             s.queue_config();
             out.lines.push(format!(
-                "[LetMeAFK] AFK timer HUD {}.",
+                "AFK timer HUD {}.",
                 on_off(s.config.hud)
             ));
         }
@@ -2747,6 +2797,21 @@ mod tests {
                 "registered usage not answered: {usage}"
             );
         }
+    }
+
+    #[test]
+    fn letmeafk_alias_answers() {
+        let _guard = reset();
+        let out = command("/letmeafk status").expect("alias status");
+        assert!(out.lines[0].starts_with("Off - jump"));
+        assert!(!out.lines.iter().any(|l| l.contains("[LetMeAFK]")));
+        let out = command("/letmeafk toggle").expect("alias toggle");
+        assert_eq!(out.lines[0], "On.");
+        let out = command("/letmeafk help").expect("alias help");
+        assert!(out
+            .lines
+            .iter()
+            .any(|l| l.contains("/letmeafk - the same commands under the long name")));
     }
 
     #[test]
