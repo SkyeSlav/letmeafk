@@ -26,7 +26,7 @@ build is the `.smod` below — the `.hmod` is frozen at 1.0.0, see
 [Legacy (.hmod)](#legacy-hmod).
 
 > **Releases:** grab the ready-built file from the [latest release](https://github.com/SkyeSlav/letmeafk/releases/latest) — no build needed. 
-`letmeafk-1.1.0.smod` is the Sunrise native build (SDK `814d486a`,
+`letmeafk-1.1.1.smod` is the Sunrise native build (SDK `814d486a`,
 game 26.3). It loads on Starling Preview 7.
 
 > AFK automation is against the rules on many servers. This mod moves, clicks, chats and sends commands for you — exactly the kind of input anticheats watch for
@@ -35,11 +35,11 @@ detection, and there is no way to use it safely on a server that forbids it. Che
 
 ## Install
 
-### Sunrise (`.smod`, 1.1.0)
+### Sunrise (`.smod`, 1.1.1)
 
 Targets Starling; also compatible with Sunrise (Starling's upstream).
 
-Download `letmeafk-1.1.0.smod` from the
+Download `letmeafk-1.1.1.smod` from the
 [latest release](https://github.com/SkyeSlav/letmeafk/releases/latest),
 then install it in the Sunrise launcher: Mods > Installed > Add from
 source > Local `.smod` file. Or copy it into the instance's
@@ -58,12 +58,12 @@ Build it from this repo if you want (needs Rust 1.99+ and the
 `cargo sunrise-mod` tool; the tool fetches the pinned SDK itself):
 
 ```sh
-cd smod && cargo sunrise-mod build   # target/sunrise-mod/letmeafk-1.1.0.smod
+cd smod && cargo sunrise-mod build   # target/sunrise-mod/letmeafk-1.1.1.smod
 ```
 
 ## Commands
 
-All commands start with `/lmafk`:
+All commands start with `/lmafk` or `/letmeafk` — both roots do the same thing:
 
 - `/lmafk` — toggle on/off
 - `/lmafk status` — show what is on and how long you have been AFK
@@ -81,8 +81,8 @@ All commands start with `/lmafk`:
 - `/lmafk hotbar`, `/lmafk offhand`, `/lmafk inventory`, `/lmafk jitter`, `/lmafk pause` — toggle one feature
 - `/lmafk chat [add <message...> | list | clear]` — manage the auto-chat messages
 - `/lmafk command` — send a small command now and then instead of a chat message; `/lmafk cmd add <command> | remove <number> | list | clear` — the command 
-list; `/lmafk command min <secs>` / `max <secs>` — how often. The default list is commands that do not exist (`/letmeafk`, `/zzz`, `/afk-check`), so the server 
-just answers "Unknown command" to you alone — nothing shows in public chat.
+list; `/lmafk command min <secs>` / `max <secs>` — how often. The default list is `/letmeafk`, `/zzz` and `/afk-check`. `/zzz` and `/afk-check` do not exist, so the server
+just answers "Unknown command" to you alone — nothing shows in public chat. `/letmeafk` is now the mod's own long root, so when the auto-command sends it the mod toggles instead; drop it from the list with `/lmafk cmd remove <number>` if you use the auto-command.
 - `/lmafk disconnect [<radius>]` — toggle disconnecting when a player gets close
 - `/lmafk damage` — toggle disconnecting the moment you take damage
 - `/lmafk ignore add <name> | remove <name> | list` — players the disconnect check ignores
@@ -106,6 +106,7 @@ Out of the box it matches the original AntiAfk: only auto-jump (every 5 seconds)
 - It keeps working behind menus: jumping, swinging, eating, the camera and chat all continue while a screen is open. Only the movement keys hold still, so it 
 never walks you anywhere while you are in a menu.
 - The HUD timer draws at a fixed spot in the `.smod` build (the old corner placement has no equivalent in the new API yet).
+- **Two-color chat** — chat lines carry an amber bold `[LetMeAFK]` tag and a moon-grey message.
 
 ## Legacy (.hmod)
 
@@ -121,7 +122,7 @@ Inspired by AntiAfk for Fabric by CIOCOLATA47 (MIT). This is a clean-room rewrit
 
 ## Layout
 
-- `smod/`: the 1.1.0 native `.smod` (Rust crate on the Sunrise mod API):
+- `smod/`: the 1.1.1 native `.smod` (Rust crate on the Sunrise mod API):
   `src/engine.rs` is the shared logic with its unit tests,
   `src/lib.rs` the hooks.
 - `hmod/`: the frozen 1.0.0 `.hmod` source.
