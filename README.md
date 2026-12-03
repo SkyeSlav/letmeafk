@@ -3,26 +3,56 @@
 <p align="center"><img src="logo.png" alt="LetMeAFK logo: a crescent moon and Zz inside a white loop on a dark background" width="180"></p>
 
 <p align="center">
+
   <a href="https://github.com/SkyeSlav/letmeafk/releases/latest"><img src="https://img.shields.io/github/v/release/SkyeSlav/letmeafk" alt="Latest release"></a>
-  <a href="https://github.com/SkyeSlav/letmeafk/actions/workflows/release.yml"><img src="https://github.com/SkyeSlav/letmeafk/actions/workflows/release.yml/badge.svg" alt="Release build status"></a>
+
+  <a href="https://github.com/SkyeSlav/letmeafk/actions/workflows/release.yml"><img 
+src="https://github.com/SkyeSlav/letmeafk/actions/workflows/release.yml/badge.svg" alt="Release build status"></a>
+
   <a href="LICENSE"><img src="https://img.shields.io/github/license/SkyeSlav/letmeafk" alt="License: MIT"></a>
+
 </p>
 
-Keeps you from going AFK. Toggle it with `/lmafk` or **F8** and it moves, jumps, sneaks, swings, punches and uses the held item on timers, walks a WASD cycle, turns the camera, swaps the hotbar and offhand, opens the inventory, eats when hungry, chats on a schedule or sends a small command instead, and logs out after a set time.
+Keeps you from going AFK. Toggle it with `/lmafk` or **F8** and it moves, jumps, sneaks, swings, punches and uses the held item on timers, walks a WASD cycle, 
+turns the camera, swaps the hotbar and offhand, opens the inventory, eats when hungry, chats on a schedule or sends a small command instead, and logs out after 
+a set time.
 
-> AFK automation is against the rules on many servers. This mod moves, clicks, chats and sends commands for you — exactly the kind of input anticheats watch for — so using it can get you flagged, kicked, or banned, temporarily or permanently, even on a server where it seems to work fine. It does not hide itself from detection, and there is no way to use it safely on a server that forbids it. Check each server's rules before you turn it on, and use it at your own risk.
+Originally built for Horizon; now a Sunrise native mod. The current
+build is the `.smod` below — the `.hmod` is frozen at 1.0.0, see
+[Legacy (.hmod)](#legacy-hmod).
+
+> **Releases:** grab the ready-built file from the [latest release](https://github.com/SkyeSlav/letmeafk/releases/latest) — no build needed. 
+`letmeafk-1.1.0.smod` is the Sunrise native build (SDK `814d486a`,
+game 26.3). It loads on Starling Preview 7.
+
+> AFK automation is against the rules on many servers. This mod moves, clicks, chats and sends commands for you — exactly the kind of input anticheats watch for
+ — so using it can get you flagged, kicked, or banned, temporarily or permanently, even on a server where it seems to work fine. It does not hide itself from 
+detection, and there is no way to use it safely on a server that forbids it. Check each server's rules before you turn it on, and use it at your own risk.
 
 ## Install
 
-1. Download `letmeafk-1.0.0.hmod` from the latest release.
-2. On Starling 0.9.0, import the `.hmod` from the Content Library. On the Horizon launcher, put it in the `horizon-mods` folder of your game directory and enable it in `horizon-mods.txt` (`mod.letmeafk:true`).
-3. Start the game. It is off by default — turn it on with `/lmafk` or F8.
+### Sunrise (`.smod`, 1.1.0)
 
-Build it from this repo if you want (needs Rust 1.85+ and the `cargo-horizon-mod` tool; the tool fetches the pinned SDK itself):
+Download `letmeafk-1.1.0.smod` from the
+[latest release](https://github.com/SkyeSlav/letmeafk/releases/latest),
+then install it in the Sunrise launcher: Mods > Installed > Add from
+source > Local `.smod` file. Or copy it into the instance's
+`sunrise-native-mods/` folder and add `mod.letmeafk:true` to
+`sunrise-mods.txt` in the same game folder. You can also install
+straight from this repo (Add from source > Repository); the launcher
+builds it from `smod/`.
+
+Newly installed mods are off by default — enable it on the Mods page,
+then turn it on with `/lmafk` or F8. First install shows a trust
+notice: a native `.smod` runs unsandboxed on your machine, so the
+launcher asks you to confirm it comes from a source you trust. The
+install must allow native code.
+
+Build it from this repo if you want (needs Rust 1.99+ and the
+`cargo sunrise-mod` tool; the tool fetches the pinned SDK itself):
 
 ```sh
-cargo install --locked --git https://github.com/horizon-rust/horizon cargo-horizon-mod
-cd hmod && cargo horizon-mod build   # target/horizon-mod/letmeafk.hmod
+cd smod && cargo sunrise-mod build   # target/sunrise-mod/letmeafk-1.1.0.smod
 ```
 
 ## Commands
@@ -44,7 +74,9 @@ All commands start with `/lmafk`:
 - `/lmafk eat [<level>]` — toggle auto-eat, optionally at a set hunger level
 - `/lmafk hotbar`, `/lmafk offhand`, `/lmafk inventory`, `/lmafk jitter`, `/lmafk pause` — toggle one feature
 - `/lmafk chat [add <message...> | list | clear]` — manage the auto-chat messages
-- `/lmafk command` — send a small command now and then instead of a chat message; `/lmafk cmd add <command> | remove <number> | list | clear` — the command list; `/lmafk command min <secs>` / `max <secs>` — how often. The default list is commands that do not exist (`/letmeafk`, `/zzz`, `/afk-check`), so the server just answers "Unknown command" to you alone — nothing shows in public chat.
+- `/lmafk command` — send a small command now and then instead of a chat message; `/lmafk cmd add <command> | remove <number> | list | clear` — the command 
+list; `/lmafk command min <secs>` / `max <secs>` — how often. The default list is commands that do not exist (`/letmeafk`, `/zzz`, `/afk-check`), so the server 
+just answers "Unknown command" to you alone — nothing shows in public chat.
 - `/lmafk disconnect [<radius>]` — toggle disconnecting when a player gets close
 - `/lmafk damage` — toggle disconnecting the moment you take damage
 - `/lmafk ignore add <name> | remove <name> | list` — players the disconnect check ignores
@@ -54,17 +86,49 @@ All commands start with `/lmafk`:
 
 ## Settings
 
-Everything above is also in the mod's settings page, grouped so each range sits under its feature: actions, camera, timing, eating, items, chat, safety, display — 41 settings in total. The toggle key (F8 by default) can be rebound from the keybinds screen.
+Everything above is also in the mod's settings page, grouped into eight clusters: Actions, Camera, Timing, Eating, Items, Chat, Safety, Display
+ — 41 settings in total. The toggle key (F8 by default) can be rebound from the keybinds screen.
 
-Out of the box it matches the original AntiAfk: only auto-jump (every 5 seconds) and auto-eat are on. Turn the rest on one by one with `/lmafk <feature>` or the settings page. If you installed the earlier test build, run `/lmafk reset` once — it kept the busier settings.
+Out of the box it matches the original AntiAfk: only auto-jump (every 5 seconds) and auto-eat are on. Turn the rest on one by one with `/lmafk <feature>` or the
+ settings page. If you installed the earlier test build, run `/lmafk reset` once — it kept the busier settings.
 
 ## Notes
 
 - It never reconnects on its own: if you get disconnected, rejoin by hand.
 - It disconnects you itself when a non-ignored player comes within your set radius, and when you take damage if that is on.
 - It warns in chat at 80% of the logout timer, then logs out at 100%.
-- It keeps working behind menus: jumping, swinging, eating, the camera and chat all continue while a screen is open. Only the movement keys hold still, so it never walks you anywhere while you are in a menu.
+- It keeps working behind menus: jumping, swinging, eating, the camera and chat all continue while a screen is open. Only the movement keys hold still, so it 
+never walks you anywhere while you are in a menu.
+- The HUD timer draws at a fixed spot in the `.smod` build (the old corner placement has no equivalent in the new API yet).
+
+## Legacy (.hmod)
+
+- **1.0.0 `.hmod`** (`hmod/`): the native mod for Starling 0.9.0 and
+  the Horizon launcher. Frozen — no new work goes here; new work is
+  the `.smod` above. It puts all 41 settings on one long page instead
+  of the eight clusters, and its HUD timer used the old corner
+  placement.
+
+## To do
+
+- [ ] **Sunrise registry submission — held for now.** The `.smod` is
+  on GitHub; the registry listing is deliberately not filed yet.
+- [ ] **Phone test.** The `.smod` loads on Preview 7; the real AFK
+  behaviour (jump, eat, disconnect as configured) and the eight
+  settings headings still need eyes in game.
 
 ## Credit
 
 Inspired by AntiAfk for Fabric by CIOCOLATA47 (MIT). This is a clean-room rewrite for Starling/Horizon — no code from the original is used.
+
+## Layout
+
+- `smod/`: the 1.1.0 native `.smod` (Rust crate on the Sunrise mod API):
+  `src/engine.rs` is the shared logic with its unit tests,
+  `src/lib.rs` the hooks.
+- `hmod/`: the frozen 1.0.0 `.hmod` source.
+- `horizon-registry.toml`: name, summary, description, authors and license for the Horizon registry entry.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
