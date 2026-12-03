@@ -3,21 +3,25 @@
 <p align="center"><img src="logo.png" alt="LetMeAFK logo: a crescent moon and Zz inside a white loop on a dark background" width="180"></p>
 
 <p align="center">
-
   <a href="https://github.com/SkyeSlav/letmeafk/releases/latest"><img src="https://img.shields.io/github/v/release/SkyeSlav/letmeafk" alt="Latest release"></a>
-
-  <a href="https://github.com/SkyeSlav/letmeafk/actions/workflows/release.yml"><img 
-src="https://github.com/SkyeSlav/letmeafk/actions/workflows/release.yml/badge.svg" alt="Release build status"></a>
-
+  <a href="https://github.com/SkyeSlav/letmeafk/actions/workflows/release.yml"><img src="https://github.com/SkyeSlav/letmeafk/actions/workflows/release.yml/badge.svg" alt="Release build status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/SkyeSlav/letmeafk" alt="License: MIT"></a>
+  <a href="https://github.com/SkyeSlav/letmeafk/commits/main"><img src="https://img.shields.io/github/last-commit/SkyeSlav/letmeafk" alt="Last commit"></a>
+</p>
 
+<p align="center">
+  <a href="https://github.com/SkyeSlav/letmeafk/stargazers"><img src="https://img.shields.io/github/stars/SkyeSlav/letmeafk" alt="Stars"></a>
+  <a href="https://github.com/SkyeSlav/letmeafk/releases/latest"><img src="https://img.shields.io/github/downloads/SkyeSlav/letmeafk/total" alt="Downloads"></a>
+  <a href="https://github.com/SkyeSlav/letmeafk"><img src="https://img.shields.io/github/languages/top/SkyeSlav/letmeafk" alt="Top language"></a>
+  <a href="https://github.com/starling-client/starling"><img src="https://img.shields.io/badge/Starling-Preview%207-1f1e48" alt="Built for Starling Preview 7"></a>
 </p>
 
 Keeps you from going AFK. Toggle it with `/lmafk` or **F8** and it moves, jumps, sneaks, swings, punches and uses the held item on timers, walks a WASD cycle, 
 turns the camera, swaps the hotbar and offhand, opens the inventory, eats when hungry, chats on a schedule or sends a small command instead, and logs out after 
 a set time.
 
-Originally built for Horizon; now a Sunrise native mod. The current
+Built for Starling. The `.smod` is a Sunrise native mod, so it also
+runs on Sunrise (Starling's upstream). Originally built for Horizon; the current
 build is the `.smod` below — the `.hmod` is frozen at 1.0.0, see
 [Legacy (.hmod)](#legacy-hmod).
 
@@ -32,6 +36,8 @@ detection, and there is no way to use it safely on a server that forbids it. Che
 ## Install
 
 ### Sunrise (`.smod`, 1.1.0)
+
+Targets Starling; also compatible with Sunrise (Starling's upstream).
 
 Download `letmeafk-1.1.0.smod` from the
 [latest release](https://github.com/SkyeSlav/letmeafk/releases/latest),
@@ -108,14 +114,6 @@ never walks you anywhere while you are in a menu.
   the `.smod` above. It puts all 41 settings on one long page instead
   of the eight clusters, and its HUD timer used the old corner
   placement.
-
-## To do
-
-- [ ] **Sunrise registry submission — held for now.** The `.smod` is
-  on GitHub; the registry listing is deliberately not filed yet.
-- [ ] **Phone test.** The `.smod` loads on Preview 7; the real AFK
-  behaviour (jump, eat, disconnect as configured) and the eight
-  settings headings still need eyes in game.
 
 ## Credit
 
