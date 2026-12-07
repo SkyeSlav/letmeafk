@@ -1,10 +1,10 @@
-summary = "Keeps you from going AFK on Starling, with timed actions and auto-logout."
+summary = "Keeps you from going AFK on Sunrise, with timed actions and auto-logout."
 description = """
 Keeps you from going AFK. Toggle it with `/lmafk` or F8 and it moves, jumps, sneaks, swings, punches and uses the held item on timers, walks a WASD cycle, turns the camera, swaps the hotbar and offhand, opens the inventory, eats when hungry, chats on a schedule or sends a small command instead, and logs out after a set time.
 
 It can disconnect you when a non-ignored player comes within your set radius, or the moment you take damage, if those are on. It warns in chat at 80% of the logout timer, then logs out at 100%. The `[AFK] mm:ss` HUD timer shows how long you have been AFK.
 
-Commands: `/lmafk` and `/letmeafk`. All 41 settings are on the settings page, grouped into eight clusters: Actions, Camera, Timing, Eating, Items, Chat, Safety and Display. Chat lines carry an amber bold `[LetMeAFK]` tag and a moon-grey message. AFK automation is against the rules on many servers — check each server's rules before you turn it on. Built for Starling; also runs on Sunrise (Starling's upstream).
+Commands: `/lmafk` and `/letmeafk`. All 41 settings are on the settings page, grouped into eight clusters: Actions, Camera, Timing, Eating, Items, Chat, Safety and Display. Chat lines carry an amber bold `[LetMeAFK]` tag and a moon-grey message. AFK automation is against the rules on many servers — check each server's rules before you turn it on. Built for Sunrise; also runs on Starling, which is built on Sunrise.
 """
 categories = ["utility"]
 homepage = "https://github.com/SkyeSlav/letmeafk"
