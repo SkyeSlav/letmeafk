@@ -9,3 +9,7 @@ Commands: `/lmafk` and `/letmeafk`. All 41 settings are on the settings page, gr
 categories = ["utility"]
 homepage = "https://github.com/SkyeSlav/letmeafk"
 issues = "https://github.com/SkyeSlav/letmeafk/issues"
+
+[[screenshots]]
+path = "page/letmeafk-timer.jpg"
+caption = "The [AFK] HUD timer while AFK"
