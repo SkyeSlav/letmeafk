@@ -24,7 +24,7 @@ build is the `.smod` below — the `.hmod` is frozen at 1.0.0, see
 [Legacy (.hmod)](#legacy-hmod).
 
 > **Releases:** grab the ready-built file from the [latest release](https://github.com/SkyeSlav/letmeafk/releases/latest) — no build needed. 
-`letmeafk-1.1.1.smod` is the Sunrise native build (SDK `814d486a`,
+`letmeafk-1.1.2.smod` is the Sunrise native build (SDK `814d486a`,
 game 26.3). It loads on Starling 0.9.1.
 
 > AFK automation is against the rules on many servers. This mod moves, clicks, chats and sends commands for you — exactly the kind of input anticheats watch for
@@ -33,11 +33,11 @@ detection, and there is no way to use it safely on a server that forbids it. Che
 
 ## Install
 
-### Sunrise (`.smod`, 1.1.1)
+### Sunrise (`.smod`, 1.1.2)
 
 Targets Starling; also compatible with Sunrise (Starling's upstream).
 
-Download `letmeafk-1.1.1.smod` from the
+Download `letmeafk-1.1.2.smod` from the
 [latest release](https://github.com/SkyeSlav/letmeafk/releases/latest),
 then install it in the Sunrise launcher: Mods > Installed > Add from
 source > Local `.smod` file. Or copy it into the instance's
@@ -56,7 +56,7 @@ Build it from this repo if you want (needs Rust 1.99+ and the
 `cargo sunrise-mod` tool; the tool fetches the pinned SDK itself):
 
 ```sh
-cd smod && cargo sunrise-mod build   # target/sunrise-mod/letmeafk-1.1.1.smod
+cd smod && cargo sunrise-mod build   # target/sunrise-mod/letmeafk-1.1.2.smod
 ```
 
 ## Commands
@@ -120,7 +120,7 @@ Inspired by AntiAfk for Fabric by CIOCOLATA47 (MIT). This is a clean-room rewrit
 
 ## Layout
 
-- `smod/`: the 1.1.1 native `.smod` (Rust crate on the Sunrise mod API):
+- `smod/`: the 1.1.2 native `.smod` (Rust crate on the Sunrise mod API):
   `src/engine.rs` is the shared logic with its unit tests,
   `src/lib.rs` the hooks.
 - `hmod/`: the frozen 1.0.0 `.hmod` source.
