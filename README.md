@@ -11,7 +11,7 @@
   <a href="https://github.com/SkyeSlav/letmeafk/stargazers"><img src="https://img.shields.io/github/stars/SkyeSlav/letmeafk" alt="Stars"></a>
   <a href="https://github.com/SkyeSlav/letmeafk/releases/latest"><img src="https://img.shields.io/github/downloads/SkyeSlav/letmeafk/total" alt="Downloads"></a>
   <a href="https://github.com/SkyeSlav/letmeafk"><img src="https://img.shields.io/github/languages/top/SkyeSlav/letmeafk" alt="Top language"></a>
-  <a href="https://github.com/starling-client/starling"><img src="https://img.shields.io/badge/Starling-0.9.1-1f1e48" alt="Built for Starling 0.9.1"></a>
+  <a href="https://github.com/starling-client/starling"><img src="https://img.shields.io/badge/Starling-0.9.2-1f1e48" alt="Built for Starling 0.9.2"></a>
 </p>
 
 Keeps you from going AFK. Toggle it with `/lmafk` or **F8** and it moves, jumps, sneaks, swings, punches and uses the held item on timers, walks a WASD cycle, 
@@ -25,7 +25,7 @@ build is the `.smod` below — the `.hmod` is frozen at 1.0.0, see
 
 > **Releases:** grab the ready-built file from the [latest release](https://github.com/SkyeSlav/letmeafk/releases/latest) — no build needed. 
 `letmeafk-1.1.2.smod` is the Sunrise native build (SDK `814d486a`,
-game 26.3). It loads on Starling 0.9.1.
+game 26.3). It loads on Starling 0.9.2.
 
 > AFK automation is against the rules on many servers. This mod moves, clicks, chats and sends commands for you — exactly the kind of input anticheats watch for
  — so using it can get you flagged, kicked, or banned, temporarily or permanently, even on a server where it seems to work fine. It does not hide itself from 
